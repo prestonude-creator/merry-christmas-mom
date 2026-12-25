@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas, Mom</title>
+
+  <!-- Optional Google Fonts with graceful offline system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (Zero External CSS Dependencies)
+    ========================================================== */
+    :root {
+      --bg-outer: #09150f;
+      --evergreen: #11261c;
+      --evergreen-light: #1a3829;
+      --evergreen-card: #152f22;
+      --parchment: #fdf8f0;
+      --parchment-dark: #f2e7d5;
+      --gold: #d4a359;
+      --gold-light: #ebd09b;
+      --cranberry: #9e2a2b;
+      --cranberry-dark: #7a1f20;
+      --text-main: #fdf8f0;
+      --text-muted: rgba(253, 248, 240, 0.72);
+      --text-subtle: rgba(253, 248, 240, 0.52);
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-hand: 'Caveat', 'Brush Script MT', 'Segoe Script', cursive;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100%;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Snow Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 448px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, rgba(17, 38, 28, 0.96) 0%, rgba(12, 28, 20, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 20px 12px;
+      }
+      .app-shell {
+        min-height: 820px;
+        max-height: 92vh;
+        border-radius: 30px;
+        border: 1px solid rgba(212, 163, 89, 0.28);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    /* Floating Top-Right Pet Controls */
+    .pet-controls {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pet-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(17, 38, 28, 0.85);
+      border: 1px solid rgba(212, 163, 89, 0.38);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .pet-ctrl-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pet-ctrl-btn.inactive {
+      opacity: 0.45;
+      border-color: rgba(253, 248, 240, 0.2);
+      color: var(--text-muted);
+    }
+
+    /* Main Scrollable Content */
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px 175px; /* Generous bottom padding for Pet Parade + Bottom Nav */
+      scrollbar-width: none;
+    }
+    .main-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .main-scroll.pets-hidden {
+      padding-bottom: 100px;
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography Helpers */
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .title-serif {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--parchment);
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .section-header {
+      text-align: center;
+      padding: 6px 0 20px;
+    }
+
+    /* =========================================================
+       TAB 1: CANDLE & INTERACTIVE CHRISTMAS CARD
+    ========================================================== */
+    .candle-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .candle-glow {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.36) 0%, rgba(212, 163, 89, 0.08) 55%, transparent 75%);
+      animation: glowPulse 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .candle-flame {
+      transform-origin: 34px 30px;
+      animation: flicker 2.5s ease-in-out infinite;
+    }
+
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); opacity: 0.96; }
+      25% { transform: scale(1.04, 0.96) rotate(1.5deg); opacity: 1; }
+      50% { transform: scale(0.96, 1.05) rotate(-1.5deg); opacity: 0.9; }
+      75% { transform: scale(1.03, 0.98) rotate(1deg); opacity: 0.98; }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.1); }
+    }
+
+    /* Sealed Envelope */
+    .envelope-btn {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      background: var(--parchment);
+      border: 1px solid rgba(212, 163, 89, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-btn:hover .envelope-box {
+      transform: translateY(-2px);
+    }
+    .envelope-btn:active .envelope-box {
+      transform: scale(0.98);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 58%;
+      background: var(--parchment-dark);
+      clip-path: polygon(0 0, 100% 0, 50% 62%);
+      border-bottom: 1px solid rgba(212, 163, 89, 0.3);
+    }
+
+    .envelope-inner-border {
+      position: absolute;
+      inset: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 163, 89, 0.32);
+      pointer-events: none;
+    }
+
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #b83334, var(--cranberry) 60%, var(--cranberry-dark));
+      border: 2px solid var(--cranberry-dark);
+      box-shadow: 0 6px 18px rgba(122, 31, 32, 0.55), 0 0 0 5px rgba(158, 42, 43, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      z-index: 5;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-btn:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .envelope-footer {
+      position: absolute;
+      bottom: 18px;
+      inset-inline: 16px;
+      text-align: center;
+    }
+
+    .envelope-to {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--evergreen);
+    }
+
+    .envelope-cta {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--cranberry);
+      margin-top: 4px;
+      animation: pulseText 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Revealed Letter */
+    .letter-card {
+      margin-top: 8px;
+      border-radius: 18px;
+      background: var(--parchment);
+      color: var(--evergreen);
+      padding: 24px 22px;
+      border: 2px solid rgba(212, 163, 89, 0.45);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+      animation: cardSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardSlideUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(212, 163, 89, 0.35);
+    }
+
+    .letter-top span:first-child {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--cranberry);
+    }
+
+    .letter-body {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.68;
+      color: #173023;
+    }
+
+    .letter-body p + p {
+      margin-top: 14px;
+    }
+
+    .letter-salutation {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cranberry);
+    }
+
+    .letter-sign {
+      font-size: 18px;
+      font-weight: 700;
+      padding-top: 4px;
+    }
+
+    .letter-actions {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(212, 163, 89, 0.35);
+      display: flex;
+      justify-content: center;
+    }
+
+    .fold-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(17, 38, 28, 0.1);
+      color: var(--evergreen);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: background 0.2s ease;
+    }
+
+    .fold-btn:hover {
+      background: rgba(17, 38, 28, 0.16);
+    }
+
+    .card-tip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 22px;
+      padding: 0 10px;
+      line-height: 1.55;
+    }
+    .card-tip strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       TAB 2: CLEAN 5-SONG CHRISTMAS JUKEBOX + POLAROID GALLERY
+    ========================================================== */
+    .jukebox-card {
+      background: linear-gradient(145deg, rgba(26, 56, 41, 0.95), rgba(18, 41, 30, 0.96));
+      border: 1px solid rgba(212, 163, 89, 0.38);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .jukebox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .jukebox-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .jukebox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+    }
+
+    .jukebox-track {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--parchment);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .jukebox-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .jb-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(17, 38, 28, 0.75);
+      border: 1px solid rgba(212, 163, 89, 0.3);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .jb-btn:active {
+      transform: scale(0.92);
+    }
+
+    .jb-btn-play {
+      width: 42px;
+      height: 42px;
+      background: var(--cranberry);
+      border-color: rgba(235, 208, 155, 0.4);
+      color: var(--parchment);
+      box-shadow: 0 4px 12px rgba(158, 42, 43, 0.45);
+    }
+
+    .jb-btn-play:hover {
+      background: var(--cranberry-dark);
+    }
+
+    /* Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .eq-bar {
+      width: 2.5px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--gold-light);
+      transition: height 0.2s ease;
+    }
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.52s ease-in-out 0.15s infinite; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.3s infinite; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; }
+      50% { height: 12px; }
+    }
+
+    /* Volume Row */
+    .jukebox-vol {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(212, 163, 89, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vol-mute-btn {
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    input[type="range"].music-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(212, 163, 89, 0.26);
+      outline: none;
+    }
+
+    input[type="range"].music-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      border: 2px solid var(--evergreen);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    input[type="range"].music-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      border: 2px solid var(--evergreen);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .vol-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      width: 32px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Polaroid Grid */
+    .polaroid-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .polaroid-card {
+      width: 100%;
+      text-align: left;
+      background: var(--parchment);
+      padding: 12px 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      transition: transform 0.2s ease;
+    }
+
+    .polaroid-card:nth-child(odd) { transform: rotate(-0.9deg); }
+    .polaroid-card:nth-child(even) { transform: rotate(0.9deg); }
+    .polaroid-card:active { transform: scale(0.98) rotate(0deg); }
+
+    .polaroid-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(17, 38, 28, 0.12);
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--evergreen), var(--evergreen-light));
+      color: var(--parchment);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .polaroid-fallback-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(212, 163, 89, 0.16);
+      border: 1px solid rgba(212, 163, 89, 0.38);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .polaroid-caption-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px 0;
+    }
+
+    .polaroid-caption {
+      font-family: var(--font-hand);
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--evergreen);
+      line-height: 1.1;
+    }
+
+    .polaroid-num {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      color: rgba(158, 42, 43, 0.72);
+    }
+
+    /* Local Photo Preview Footer */
+    .local-preview-box {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 163, 89, 0.22);
+      text-align: center;
+    }
+
+    .local-preview-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(26, 56, 41, 0.9);
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      color: var(--parchment);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+
+    .local-preview-btn:hover {
+      background: var(--evergreen-light);
+    }
+
+    .local-preview-status {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+    }
+
+    /* =========================================================
+       TAB 3: MICHIGAN BIRD LOG
+    ========================================================== */
+    .progress-card {
+      background: rgba(26, 56, 41, 0.9);
+      border: 1px solid rgba(212, 163, 89, 0.34);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .progress-count {
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--evergreen);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 163, 89, 0.22);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cranberry), var(--gold), var(--gold-light));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bird-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .bird-card {
+      border-radius: 16px;
+      background: rgba(26, 56, 41, 0.62);
+      border: 1px solid rgba(212, 163, 89, 0.22);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .bird-card.spotted {
+      background: rgba(26, 56, 41, 0.94);
+      border-color: rgba(212, 163, 89, 0.55);
+    }
+
+    .bird-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 13px;
+    }
+
+    .bird-check-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 163, 89, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .bird-card.spotted .bird-check-btn {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--evergreen);
+      box-shadow: 0 3px 10px rgba(212, 163, 89, 0.35);
+    }
+
+    .bird-icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(17, 38, 28, 0.65);
+      border: 1px solid rgba(212, 163, 89, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bird-main-btn {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .bird-name {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--parchment);
+    }
+
+    .bird-card.spotted .bird-name {
+      color: var(--gold-light);
+    }
+
+    .bird-meta {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .bird-card.spotted .bird-meta {
+      color: var(--text-muted);
+    }
+
+    .bird-expand-btn {
+      padding: 6px;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bird-expand-btn svg {
+      transition: transform 0.22s ease;
+    }
+
+    .bird-card.expanded .bird-expand-btn svg {
+      transform: rotate(180deg);
+    }
+
+    .bird-details {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(212, 163, 89, 0.16);
+    }
+
+    .bird-card.expanded .bird-details {
+      display: block;
+    }
+
+    .bird-fact-box {
+      margin-top: 11px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(17, 38, 28, 0.72);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .bird-fact-box p + p {
+      margin-top: 6px;
+    }
+
+    .bird-fact-box strong {
+      color: var(--gold-light);
+    }
+
+    /* Custom Sightings Card */
+    .custom-card {
+      margin-top: 24px;
+      border-radius: 18px;
+      background: rgba(26, 56, 41, 0.82);
+      border: 1px solid rgba(212, 163, 89, 0.28);
+      padding: 18px;
+    }
+
+    .custom-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--parchment);
+      margin-bottom: 4px;
+    }
+
+    .custom-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      border-radius: 11px;
+      background: var(--evergreen);
+      border: 1px solid rgba(212, 163, 89, 0.32);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: var(--parchment);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--gold);
+    }
+
+    .form-submit {
+      width: 100%;
+      margin-top: 4px;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--cranberry);
+      color: var(--parchment);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(158, 42, 43, 0.35);
+      transition: background 0.2s ease;
+    }
+
+    .form-submit:hover {
+      background: var(--cranberry-dark);
+    }
+
+    .custom-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .custom-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(17, 38, 28, 0.85);
+      border: 1px solid rgba(212, 163, 89, 0.2);
+    }
+
+    .custom-item-name {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    .custom-item-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .custom-del-btn {
+      color: var(--text-subtle);
+      font-size: 14px;
+      padding: 2px 6px;
+    }
+
+    .custom-del-btn:hover {
+      color: #f87171;
+    }
+
+    /* =========================================================
+       ANIMATED PET PARADE STRIP (ABOVE BOTTOM NAV)
+    ========================================================== */
+    .pet-parade-strip {
+      position: fixed;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 448px;
+      height: 76px;
+      z-index: 25;
+      pointer-events: none;
+      overflow: visible;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .pet-parade-strip {
+        position: absolute;
+      }
+    }
+
+    .pet-parade-strip.hidden-strip {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(20px);
+    }
+
+    /* Snowy Ground Bank */
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      height: 22px;
+      background: linear-gradient(180deg, rgba(240, 247, 252, 0.94) 0%, rgba(214, 229, 240, 0.98) 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50% 50% 0 0 / 8px 8px 0 0;
+      box-shadow: 0 -6px 18px rgba(10, 25, 18, 0.45);
+    }
+
+    .pet-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .pet-actor {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      transform-origin: center bottom;
+    }
+
+    .pet-sprite-wrap {
+      display: block;
+      transform-origin: center bottom;
+      transition: filter 0.15s ease;
+    }
+
+    .pet-actor:active .pet-sprite-wrap {
+      filter: brightness(1.12);
+    }
+
+    /* Toggle Santa Hats */
+    .pet-parade-strip.no-hats .santa-hat {
+      display: none;
+    }
+
+    /* Speech Bubble */
+    .pet-bubble {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: var(--parchment);
+      color: var(--evergreen);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      z-index: 40;
+      animation: bubblePop 2s ease forwards;
+    }
+
+    .pet-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--parchment);
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.8); }
+      14% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.03); }
+      82% { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(0.95); }
+    }
+
+    /* Floating Heart / Sparkle Particles */
+    .pet-particle {
+      position: absolute;
+      bottom: 36px;
+      font-size: 13px;
+      pointer-events: none;
+      z-index: 42;
+      animation: floatUp 1.15s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(var(--dx, 0px), -38px) scale(1.25); }
+    }
+
+    /* =========================================================
+       FIXED BOTTOM NAVIGATION BAR
+    ========================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 448px;
+      height: 66px;
+      background: rgba(14, 33, 24, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(212, 163, 89, 0.28);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px 12px;
+      z-index: 30;
+    }
+
+    @media (min-width: 640px) {
+      .bottom-nav {
+        position: absolute;
+      }
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      color: var(--text-subtle);
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-btn span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-light);
+      background: rgba(212, 163, 89, 0.13);
+    }
+
+    /* =========================================================
+       LIGHTBOX MODAL
+    ========================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(17, 38, 28, 0.9);
+      border: 1px solid rgba(212, 163, 89, 0.45);
+      color: var(--parchment);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--parchment);
+      padding: 14px 14px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 163, 89, 0.45);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--evergreen);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      font-family: var(--font-hand);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--evergreen);
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Gentle Falling Snow Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile-First App Shell -->
+  <div class="app-shell">
+
+    <!-- Floating Top-Right Pet Parade Toggles -->
+    <div class="pet-controls">
+      <button
+        id="toggle-hats-btn"
+        type="button"
+        class="pet-ctrl-btn"
+        title="Toggle Santa Hats"
+        aria-label="Toggle Santa hats on pets"
+      >
+        <!-- Tiny Santa Hat SVG -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M5 17C6 10 11 5 18 7C16 9 16 12 18 17H5Z" fill="#c83232" stroke="#ebd09b" stroke-width="1.3" stroke-linejoin="round"/>
+          <rect x="4" y="16" width="15" height="3.5" rx="1.75" fill="#fdf8f0"/>
+          <circle cx="19" cy="8" r="2.2" fill="#fdf8f0"/>
+        </svg>
+      </button>
+      <button
+        id="toggle-pets-btn"
+        type="button"
+        class="pet-ctrl-btn"
+        title="Show or Hide Pets"
+        aria-label="Show or hide animated pets"
+      >
+        <!-- Paw Print SVG -->
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="7.5" cy="8.5" r="2.1"/>
+          <circle cx="12" cy="6.5" r="2.1"/>
+          <circle cx="16.5" cy="8.5" r="2.1"/>
+          <circle cx="19" cy="12.5" r="1.9"/>
+          <path d="M12 11.2c-3.1 0-5.4 2.3-5.4 4.7 0 1.7 1.3 2.8 3 2.8 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.7 0 3-1.1 3-2.8 0-2.4-2.3-4.7-5.4-4.7z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Main Content -->
+    <main id="main-scroll" class="main-scroll">
+
+      <!-- =========================================================
+           TAB 1: CHRISTMAS CARD (HOME)
+      ========================================================== -->
+      <section id="tab-card" class="tab-panel active">
+        <header class="section-header">
+          <div class="candle-wrap">
+            <div class="candle-glow"></div>
+            <svg width="68" height="84" viewBox="0 0 68 84" fill="none" aria-label="Flickering Christmas Candle">
+              <g class="candle-flame">
+                <path d="M34 8C34 8 42 19 42 26C42 30.4 38.4 34 34 34C29.6 34 26 30.4 26 26C26 19 34 8 34 8Z" fill="#f59e0b" />
+                <path d="M34 15C34 15 39 22 39 26.5C39 29.5 36.8 32 34 32C31.2 32 29 29.5 29 26.5C29 22 34 15 34 15Z" fill="#fef08a" />
+              </g>
+              <rect x="33" y="33" width="2" height="5" rx="1" fill="#3f2e21" />
+              <rect x="20" y="37" width="28" height="36" rx="4" fill="#fdf8f0" />
+              <path d="M20 41C20 38.8 21.8 37 24 37H44C46.2 37 48 38.8 48 41V44C46.5 44 45.5 42.5 44 43.5C42.5 44.5 42 48 40 48C38 48 37.5 43.5 35.5 43.5C33.5 43.5 33 46 31 46C29 46 28.5 42.5 26.5 42.5C24.5 42.5 23 44.5 20 44V41Z" fill="#f2e7d5" />
+              <path d="M12 73H56L52 79H16L12 73Z" fill="#d4a359" />
+              <rect x="15" y="71" width="38" height="3" rx="1.5" fill="#ebd09b" />
+            </svg>
+          </div>
+
+          <p class="eyebrow">Christmas 2026</p>
+          <h1 class="title-serif">Merry Christmas, Mom!</h1>
+          <p class="subtitle">A cozy little keepsake made just for you.</p>
+        </header>
+
+        <!-- Sealed Envelope -->
+        <div id="envelope-container">
+          <button id="open-envelope-btn" type="button" class="envelope-btn" aria-label="Tap to open Christmas card">
+            <div class="envelope-box">
+              <div class="envelope-flap"></div>
+              <div class="envelope-inner-border"></div>
+              <div class="wax-seal">
+                <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+              </div>
+              <div class="envelope-footer">
+                <p class="envelope-to">For Nicole</p>
+                <p class="envelope-cta">Tap to Open</p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Revealed Letter -->
+        <div id="letter-container" class="hidden">
+          <article class="letter-card">
+            <div class="letter-top">
+              <span>With Love</span>
+              <span style="color: var(--gold); font-size: 16px;" aria-hidden="true">✦</span>
+            </div>
+
+            <div class="letter-body">
+              <p class="letter-salutation">Merry Christmas, Mom!</p>
+              <p>
+                I just wanted to tell you how grateful I am for everything you do for me—whether it’s helping me out with laundry, making dinner from time to time, or still treating me like your kid no matter how old I get. It means more to me than I probably say.
+              </p>
+              <p>
+                You’re a great mom, and I wouldn't have had it another way. Love you!
+              </p>
+              <p class="letter-sign">— Preston</p>
+            </div>
+
+            <div class="letter-actions">
+              <button id="close-envelope-btn" type="button" class="fold-btn">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                Re-seal Card
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <p class="card-tip">
+          Tap any of your pets walking along the snow below to say hi, visit <strong>Photos</strong> for our Christmas Music Box &amp; album, or check your <strong>Bird Log</strong>!
+        </p>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: PHOTOS + 5-SONG CHRISTMAS JUKEBOX
+      ========================================================== -->
+      <section id="tab-photos" class="tab-panel">
+        <header class="section-header" style="padding-bottom: 14px;">
+          <p class="eyebrow">Keepsake Album</p>
+          <h2 class="title-serif">Our Memories</h2>
+          <p class="subtitle">Play a holiday tune &amp; tap any photo to zoom in.</p>
+        </header>
+
+        <!-- Clean 5-Song Built-In Holiday Music Box Jukebox -->
+        <div class="jukebox-card">
+          <div class="jukebox-top">
+            <div class="jukebox-info">
+              <div class="jukebox-label">
+                <span>Holiday Music Box</span>
+                <span id="music-eq" class="eq-bars" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </span>
+              </div>
+              <p id="music-track-display" class="jukebox-track">1/5 • Silent Night</p>
+            </div>
+
+            <div class="jukebox-controls">
+              <button id="music-prev-btn" type="button" class="jb-btn" aria-label="Previous song" title="Previous song">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                </svg>
+              </button>
+              <button id="music-play-btn" type="button" class="jb-btn jb-btn-play" aria-label="Play or pause music">
+                <svg id="icon-play" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" style="transform: translateX(1px);">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="icon-pause" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" class="hidden">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+              </button>
+              <button id="music-next-btn" type="button" class="jb-btn" aria-label="Next song" title="Next song">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="jukebox-vol">
+            <button id="music-mute-btn" type="button" class="vol-mute-btn" aria-label="Mute or unmute">
+              <svg id="icon-vol-on" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <svg id="icon-vol-off" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="hidden">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+              </svg>
+            </button>
+            <input id="music-volume" type="range" min="0" max="100" value="65" class="music-slider" aria-label="Volume" />
+            <span id="music-vol-pct" class="vol-pct">65%</span>
+          </div>
+        </div>
+
+        <!-- Polaroid Photo Grid -->
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+
+        <!-- Preview Local Photos Button -->
+        <div class="local-preview-box">
+          <input type="file" id="local-photo-input" accept="image/*" multiple class="hidden" />
+          <button id="local-photo-btn" type="button" class="local-preview-btn">
+            <svg width="16" height="16" fill="none" stroke="var(--gold)" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Preview Local Photos
+          </button>
+          <p id="local-photo-status" class="local-preview-status">
+            Select up to 5 photos from your device to test them in the frames.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: MICHIGAN BIRD LOG (BIRDFY COMPANION)
+      ========================================================== -->
+      <section id="tab-birds" class="tab-panel">
+        <header class="section-header" style="padding-bottom: 14px;">
+          <p class="eyebrow">Birdfy Companion</p>
+          <h2 class="title-serif">Michigan Bird Log</h2>
+          <p class="subtitle">Tap a bird to check it off, or expand for feeder tips.</p>
+        </header>
+
+        <div class="progress-card">
+          <div class="progress-top">
+            <span>Winter Feeder Checklist</span>
+            <span id="bird-progress-text" class="progress-count">0 / 8 Winter Birds Spotted</span>
+          </div>
+          <div class="progress-track">
+            <div id="bird-progress-bar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="bird-list" class="bird-list"></div>
+
+        <!-- Log Custom Sighting -->
+        <div class="custom-card">
+          <h3 class="custom-title">Log Custom Sighting</h3>
+          <p class="custom-sub">Spot a rare backyard visitor on the Birdfy? Save it here.</p>
+          <form id="custom-sighting-form">
+            <div class="form-group">
+              <label for="custom-bird-name" class="form-label">Bird Name</label>
+              <input id="custom-bird-name" type="text" required placeholder="e.g., Red-bellied Woodpecker" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="custom-bird-note" class="form-label">Note (optional)</label>
+              <input id="custom-bird-note" type="text" placeholder="e.g., Visited right after snowfall!" class="form-input" />
+            </div>
+            <button type="submit" class="form-submit">Add Sighting</button>
+          </form>
+          <div id="custom-sightings-list" class="custom-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =========================================================
+         ANIMATED PET PARADE (NICOLE'S CREW)
+    ========================================================== -->
+    <div id="pet-parade-strip" class="pet-parade-strip" aria-label="Nicole's animated pets">
+      <div class="snow-ground"></div>
+      <div id="pet-stage" class="pet-stage"></div>
+    </div>
+
+    <!-- =========================================================
+         FIXED 3-TAB BOTTOM NAVIGATION BAR
+    ========================================================== -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-tab="card">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span>Card</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="photos">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Photos</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="birds">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>Bird Log</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div id="lightbox-modal" class="lightbox" role="dialog" aria-modal="true">
+    <button id="lightbox-close" type="button" class="lightbox-close" aria-label="Close photo">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="lightbox-card">
+      <div id="lightbox-media" class="lightbox-media"></div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* =========================================================
+         1. SAFE STORAGE & DATE HELPERS
+      ========================================================== */
+      const STORAGE_BIRDS = 'nicole_christmas_birds_v2';
+      const STORAGE_CUSTOM = 'nicole_christmas_custom_v2';
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          // Ignore storage errors in restricted frames
+        }
+      }
+
+      function formatToday() {
+        return new Date().toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      }
+
+      /* =========================================================
+         2. GENTLE FALLING SNOW BACKGROUND
+      ========================================================== */
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowFlakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        const count = Math.min(65, Math.floor(window.innerWidth / 12));
+        snowFlakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.1 + 0.8,
+          vy: Math.random() * 0.6 + 0.25,
+          vx: Math.random() * 0.35 - 0.175,
+          a: Math.random() * 0.55 + 0.2,
+        }));
+      }
+
+      function tickSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of snowFlakes) {
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(253, 248, 240, ${f.a})`;
+          snowCtx.fill();
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.015) * 0.18;
+          if (f.y > snowCanvas.height + 5) {
+            f.y = -5;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 5) f.x = -5;
+          if (f.x < -5) f.x = snowCanvas.width + 5;
+        }
+        requestAnimationFrame(tickSnow);
+      }
+
+      window.addEventListener('resize', resizeSnow);
+
+      /* =========================================================
+         3. TAB NAVIGATION
+      ========================================================== */
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const panels = {
+        card: document.getElementById('tab-card'),
+        photos: document.getElementById('tab-photos'),
+        birds: document.getElementById('tab-birds'),
+      };
+      const mainScroll = document.getElementById('main-scroll');
+
+      function switchTab(name) {
+        Object.entries(panels).forEach(([k, el]) => {
+          el.classList.toggle('active', k === name);
+        });
+        navBtns.forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === name);
+        });
+        mainScroll.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      navBtns.forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      /* =========================================================
+         4. INTERACTIVE CHRISTMAS CARD
+      ========================================================== */
+      const envBox = document.getElementById('envelope-container');
+      const letterBox = document.getElementById('letter-container');
+
+      document.getElementById('open-envelope-btn').addEventListener('click', () => {
+        envBox.classList.add('hidden');
+        letterBox.classList.remove('hidden');
+      });
+
+      document.getElementById('close-envelope-btn').addEventListener('click', () => {
+        letterBox.classList.add('hidden');
+        envBox.classList.remove('hidden');
+      });
+
+      /* =========================================================
+         5. CLEAN 5-SONG CHRISTMAS MUSIC BOX JUKEBOX (WEB AUDIO API)
+      ========================================================== */
+      const NOTE_FREQ = {
+        G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00,
+        A4: 440.00, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+      };
+
+      const PLAYLIST = [
+        {
+          title: 'Silent Night',
+          beatMs: 540,
+          notes: [
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+            ['D5', 2], ['D5', 1], ['B4', 3],
+            ['C5', 2], ['C5', 1], ['G4', 3],
+            ['A4', 2], ['A4', 1], ['C5', 1.5], ['B4', 0.5], ['A4', 1],
+            ['G4', 1.5], ['A4', 0.5], ['G4', 1], ['E4', 3],
+            ['D5', 2], ['D5', 1], ['F5', 1.5], ['D5', 0.5], ['B4', 1],
+            ['C5', 3], ['E5', 3],
+            ['C5', 1.5], ['G4', 0.5], ['E4', 1], ['G4', 1.5], ['F4', 0.5], ['D4', 1],
+            ['C4', 4],
+          ],
+        },
+        {
+          title: 'Jingle Bells',
+          beatMs: 320,
+          notes: [
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
+            ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+            ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
+            ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1], ['D4', 2], ['G4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['E4', 1], ['E4', 2],
+            ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', 0.5], ['E4', 4],
+            ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', 0.5],
+            ['F4', 1], ['E4', 1], ['E4', 1], ['E4', 0.5], ['E4', 0.5],
+            ['G4', 1], ['G4', 1], ['F4', 1], ['D4', 1], ['C4', 4],
+          ],
+        },
+        {
+          title: 'We Wish You a Merry Christmas',
+          beatMs: 360,
+          notes: [
+            ['G4', 1], ['C5', 1], ['C5', 0.5], ['D5', 0.5], ['C5', 0.5], ['B4', 0.5],
+            ['A4', 1], ['A4', 1], ['A4', 1],
+            ['D5', 1], ['D5', 0.5], ['E5', 0.5], ['D5', 0.5], ['C5', 0.5],
+            ['B4', 1], ['G4', 1], ['G4', 1],
+            ['E5', 1], ['E5', 0.5], ['F5', 0.5], ['E5', 0.5], ['D5', 0.5],
+            ['C5', 1], ['A4', 1], ['G4', 0.5], ['G4', 0.5],
+            ['A4', 1], ['D5', 1], ['B4', 1], ['C5', 3],
+          ],
+        },
+        {
+          title: 'O Christmas Tree',
+          beatMs: 420,
+          notes: [
+            ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 1],
+            ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 1.5],
+            ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 2],
+            ['C4', 1], ['F4', 1.5], ['F4', 0.5], ['F4', 1],
+            ['G4', 1], ['A4', 1.5], ['A4', 0.5], ['A4', 1.5],
+            ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['Bb4', 1], ['E4', 1], ['G4', 1], ['F4', 2],
+            ['C5', 0.5], ['C5', 0.5], ['A4', 1], ['D5', 1.5], ['C5', 0.5],
+            ['C5', 0.5], ['Bb4', 0.5], ['Bb4', 2],
+            ['Bb4', 0.5], ['Bb4', 0.5], ['G4', 1], ['C5', 1.5], ['Bb4', 0.5],
+            ['Bb4', 0.5], ['A4', 0.5], ['A4', 3],
+          ],
+        },
+        {
+          title: 'Deck the Halls',
+          beatMs: 330,
+          notes: [
+            ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
+            ['D4', 0.5], ['E4', 0.5], ['F4', 0.5], ['D4', 0.5], ['E4', 1.5], ['D4', 0.5],
+            ['C4', 1], ['B3', 1], ['C4', 2],
+            ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
+            ['D4', 0.5], ['E4', 0.5], ['F4', 0.5], ['D4', 0.5], ['E4', 1.5], ['D4', 0.5],
+            ['C4', 1], ['B3', 1], ['C4', 2],
+            ['D4', 1.5], ['E4', 0.5], ['F4', 1], ['D4', 1],
+            ['E4', 1.5], ['F4', 0.5], ['G4', 1], ['D4', 1],
+            ['E4', 0.5], ['Fs4', 0.5], ['G4', 1], ['A4', 0.5], ['B4', 0.5], ['C5', 1],
+            ['B4', 1], ['A4', 1], ['G4', 2],
+            ['G4', 1.5], ['F4', 0.5], ['E4', 1], ['D4', 1],
+            ['C4', 1], ['D4', 1], ['E4', 1], ['C4', 1],
+            ['A4', 0.5], ['A4', 0.5], ['A4', 0.5], ['A4', 0.5], ['G4', 1.5], ['F4', 0.5],
+            ['E4', 1], ['D4', 1], ['C4', 3],
+          ],
+        },
+      ];
+
+      let trackIdx = 0;
+      let noteIdx = 0;
+      let isPlaying = false;
+      let volume = 0.65;
+      let lastVol = 0.65;
+      let audioCtx = null;
+      let masterGain = null;
+      let noteTimer = null;
+
+      const trackDisplayEl = document.getElementById('music-track-display');
+      const eqEl = document.getElementById('music-eq');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const iconVolOn = document.getElementById('icon-vol-on');
+      const iconVolOff = document.getElementById('icon-vol-off');
+      const volSlider = document.getElementById('music-volume');
+      const volPctEl = document.getElementById('music-vol-pct');
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = volume;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playChime(freq, durSec) {
+        if (!audioCtx || !masterGain || !freq) return;
+        const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const g1 = audioCtx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        const osc2 = audioCtx.createOscillator();
+        const g2 = audioCtx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const tail = Math.max(1.1, durSec * 1.45);
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(0.24, now + 0.018);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + tail);
+
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(0.045, now + 0.014);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+        osc1.connect(g1);
+        g1.connect(masterGain);
+        osc2.connect(g2);
+        g2.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + tail + 0.05);
+        osc2.stop(now + 0.5);
+      }
+
+      function updateJukeboxUI() {
+        const track = PLAYLIST[trackIdx];
+        trackDisplayEl.textContent = `${trackIdx + 1}/${PLAYLIST.length} • ${track.title}`;
+        iconPlay.classList.toggle('hidden', isPlaying);
+        iconPause.classList.toggle('hidden', !isPlaying);
+        eqEl.classList.toggle('playing', isPlaying);
+        const muted = volume === 0;
+        iconVolOn.classList.toggle('hidden', muted);
+        iconVolOff.classList.toggle('hidden', !muted);
+        volPctEl.textContent = `${Math.round(volume * 100)}%`;
+      }
+
+      function clearNoteTimer() {
+        if (noteTimer) {
+          clearTimeout(noteTimer);
+          noteTimer = null;
+        }
+      }
+
+      function scheduleNote() {
+        if (!isPlaying) return;
+        const track = PLAYLIST[trackIdx];
+        if (noteIdx >= track.notes.length) {
+          // Auto-advance to next song after a brief pause
+          noteIdx = 0;
+          trackIdx = (trackIdx + 1) % PLAYLIST.length;
+          updateJukeboxUI();
+          noteTimer = setTimeout(scheduleNote, 900);
+          return;
+        }
+
+        const [noteName, beats] = track.notes[noteIdx];
+        const ms = beats * track.beatMs;
+        playChime(NOTE_FREQ[noteName], ms / 1000);
+        noteIdx++;
+        noteTimer = setTimeout(scheduleNote, ms);
+      }
+
+      function startMusic() {
+        ensureAudio();
+        isPlaying = true;
+        clearNoteTimer();
+        updateJukeboxUI();
+        scheduleNote();
+      }
+
+      function pauseMusic() {
+        isPlaying = false;
+        clearNoteTimer();
+        updateJukeboxUI();
+      }
+
+      function changeTrack(delta) {
+        clearNoteTimer();
+        trackIdx = (trackIdx + delta + PLAYLIST.length) % PLAYLIST.length;
+        noteIdx = 0;
+        updateJukeboxUI();
+        if (isPlaying) {
+          ensureAudio();
+          scheduleNote();
+        }
+      }
+
+      function setVolume(v) {
+        volume = Math.max(0, Math.min(1, v));
+        if (volume > 0) lastVol = volume;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(volume, audioCtx.currentTime, 0.03);
+        }
+        volSlider.value = Math.round(volume * 100);
+        updateJukeboxUI();
+      }
+
+      document.getElementById('music-play-btn').addEventListener('click', () => {
+        if (isPlaying) pauseMusic();
+        else startMusic();
+      });
+      document.getElementById('music-prev-btn').addEventListener('click', () => changeTrack(-1));
+      document.getElementById('music-next-btn').addEventListener('click', () => changeTrack(1));
+      volSlider.addEventListener('input', (e) => setVolume(Number(e.target.value) / 100));
+      document.getElementById('music-mute-btn').addEventListener('click', () => {
+        setVolume(volume > 0 ? 0 : (lastVol || 0.65));
+      });
+
+      /* =========================================================
+         6. POLAROID PHOTO GALLERY + LIGHTBOX + LOCAL PREVIEW
+      ========================================================== */
+      const memories = [
+        { file: 'photo1.jpg', caption: 'Always your little guy ❤️', src: 'photo1.jpg', loaded: false },
+        { file: 'photo2.jpg', caption: 'Carousel memories', src: 'photo2.jpg', loaded: false },
+        { file: 'photo3.jpg', caption: 'Christmas morning magic 🎄', src: 'photo3.jpg', loaded: false },
+        { file: 'photo4.jpg', caption: 'Unwrapping the fun', src: 'photo4.jpg', loaded: false },
+        { file: 'photo5.jpg', caption: 'Best Mom ever ✨', src: 'photo5.jpg', loaded: false },
+      ];
+
+      const polaroidGrid = document.getElementById('polaroid-grid');
+      const lightboxModal = document.getElementById('lightbox-modal');
+      const lightboxMedia = document.getElementById('lightbox-media');
+      const lightboxCaption = document.getElementById('lightbox-caption');
+
+      function placeholderHTML(filename) {
+        return `
+          <div class="polaroid-fallback">
+            <div class="polaroid-fallback-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <p style="font-family: var(--font-serif); font-size: 14px; color: var(--gold-light);">${filename}</p>
+            <p style="font-size: 11px; color: var(--text-subtle); margin-top: 3px;">Place image in app folder</p>
+          </div>
+        `;
+      }
+
+      function renderMemories() {
+        polaroidGrid.innerHTML = '';
+        memories.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'polaroid-card';
+          btn.innerHTML = `
+            <div class="polaroid-frame">
+              <img src="${item.src}" alt="${item.caption}" />
+              <div class="fallback-wrap hidden">${placeholderHTML(item.file)}</div>
+            </div>
+            <div class="polaroid-caption-row">
+              <p class="polaroid-caption">${item.caption}</p>
+              <span class="polaroid-num">0${idx + 1}</span>
+            </div>
+          `;
+          const img = btn.querySelector('img');
+          const fb = btn.querySelector('.fallback-wrap');
+          img.onload = () => {
+            item.loaded = true;
+            img.classList.remove('hidden');
+            fb.classList.add('hidden');
+          };
+          img.onerror = () => {
+            item.loaded = false;
+            img.classList.add('hidden');
+            fb.classList.remove('hidden');
+          };
+          btn.addEventListener('click', () => {
+            lightboxMedia.innerHTML = item.loaded
+              ? `<img src="${item.src}" alt="${item.caption}" />`
+              : placeholderHTML(item.file);
+            lightboxCaption.textContent = item.caption;
+            lightboxModal.classList.add('open');
+          });
+          polaroidGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('lightbox-close').addEventListener('click', () => lightboxModal.classList.remove('open'));
+      lightboxModal.addEventListener('click', (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.remove('open');
+      });
+
+      const localPhotoInput = document.getElementById('local-photo-input');
+      const localPhotoStatus = document.getElementById('local-photo-status');
+      document.getElementById('local-photo-btn').addEventListener('click', () => localPhotoInput.click());
+      localPhotoInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []).slice(0, memories.length);
+        if (!files.length) return;
+        files.forEach((f, i) => {
+          memories[i].src = URL.createObjectURL(f);
+        });
+        renderMemories();
+        localPhotoStatus.textContent = `Loaded ${files.length} local photo${files.length > 1 ? 's' : ''} for preview.`;
+      });
+
+      /* =========================================================
+         7. MICHIGAN BIRD LOG (WITH CUSTOM SVG BIRD ICONS)
+      ========================================================== */
+      function birdIconSVG(primary, belly, crest, mask) {
+        return `
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <ellipse cx="15" cy="18" rx="8.5" ry="6.2" fill="${primary}" />
+            <ellipse cx="15.5" cy="19.5" rx="6" ry="4" fill="${belly}" />
+            <circle cx="20.5" cy="12" r="4.8" fill="${primary}" />
+            ${crest ? `<path d="M18 8.5L20 3.5L22.8 8.2Z" fill="${primary}" />` : ''}
+            ${mask ? `<path d="M21 10.5H25V13.5H21Z" fill="${mask}" rx="1" />` : ''}
+            <path d="M24.5 11.2L29 12.6L24.5 13.8Z" fill="#f59e0b" />
+            <circle cx="21.8" cy="11.4" r="1" fill="#0b1912" />
+            <path d="M7.5 18L3 15.5L4.2 20.5Z" fill="${primary}" />
+          </svg>
+        `;
+      }
+
+      const BIRDS = [
+        {
+          id: 'cardinal',
+          name: 'Northern Cardinal',
+          seed: 'Sunflower seeds',
+          fact: 'Cardinals stay in Michigan all winter, bringing bright crimson cheer to snowy mornings.',
+          svg: birdIconSVG('#c83232', '#b91c1c', true, '#111827'),
+        },
+        {
+          id: 'bluejay',
+          name: 'Blue Jay',
+          seed: 'Peanuts & sunflower',
+          fact: 'Clever mimics that can imitate hawk calls to clear a busy feeder.',
+          svg: birdIconSVG('#2563eb', '#e2e8f0', true, '#1e293b'),
+        },
+        {
+          id: 'chickadee',
+          name: 'Black-capped Chickadee',
+          seed: 'Black oil sunflower',
+          fact: 'They remember thousands of hidden seed stashes all winter long.',
+          svg: birdIconSVG('#64748b', '#f8fafc', false, '#0f172a'),
+        },
+        {
+          id: 'woodpecker',
+          name: 'Downy Woodpecker',
+          seed: 'Suet & peanuts',
+          fact: "North America's smallest woodpecker and a loyal winter suet visitor.",
+          svg: birdIconSVG('#1f2937', '#f8fafc', true, '#dc2626'),
+        },
+        {
+          id: 'titmouse',
+          name: 'Tufted Titmouse',
+          seed: 'Sunflower & suet',
+          fact: 'Often travels in lively mixed winter flocks with chickadees and nuthatches.',
+          svg: birdIconSVG('#94a3b8', '#f1f5f9', true, null),
+        },
+        {
+          id: 'nuthatch',
+          name: 'White-breasted Nuthatch',
+          seed: 'Suet & sunflower',
+          fact: 'Famous for walking headfirst down tree trunks while hunting for snacks.',
+          svg: birdIconSVG('#475569', '#ffffff', false, '#0f172a'),
+        },
+        {
+          id: 'junco',
+          name: 'Dark-eyed Junco',
+          seed: 'Millet & cracked corn',
+          fact: 'Nicknamed "snowbirds" because they arrive in Michigan right as winter sets in.',
+          svg: birdIconSVG('#475569', '#e2e8f0', false, null),
+        },
+        {
+          id: 'dove',
+          name: 'Mourning Dove',
+          seed: 'Millet & sunflower',
+          fact: 'Gentle feeder visitors that love flat trays or spilled seeds beneath the Birdfy.',
+          svg: birdIconSVG('#a8896c', '#d6c3b0', false, null),
+        },
+      ];
+
+      let birdState = loadJSON(STORAGE_BIRDS, {});
+      let customSightings = loadJSON(STORAGE_CUSTOM, []);
+      let expandedBirdId = null;
+
+      const birdListEl = document.getElementById('bird-list');
+      const birdProgressText = document.getElementById('bird-progress-text');
+      const birdProgressBar = document.getElementById('bird-progress-bar');
+
+      function updateBirdProgress() {
+        const count = BIRDS.filter((b) => birdState[b.id]?.spotted).length;
+        birdProgressText.textContent = `${count} / ${BIRDS.length} Winter Birds Spotted`;
+        birdProgressBar.style.width = `${Math.round((count / BIRDS.length) * 100)}%`;
+      }
+
+      function renderBirds() {
+        birdListEl.innerHTML = '';
+        BIRDS.forEach((bird) => {
+          const entry = birdState[bird.id] || { spotted: false, date: '' };
+          const isExp = expandedBirdId === bird.id;
+
+          const card = document.createElement('div');
+          card.className = `bird-card${entry.spotted ? ' spotted' : ''}${isExp ? ' expanded' : ''}`;
+          card.innerHTML = `
+            <div class="bird-row">
+              <button type="button" class="bird-check-btn" aria-label="Toggle ${bird.name} spotted">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+              <div class="bird-icon-wrap" aria-hidden="true">${bird.svg}</div>
+              <button type="button" class="bird-main-btn">
+                <p class="bird-name">${bird.name}</p>
+                <p class="bird-meta">${entry.spotted ? `Spotted • ${entry.date}` : `Favorite: ${bird.seed}`}</p>
+              </button>
+              <button type="button" class="bird-expand-btn" aria-label="View fun fact and seed">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+            <div class="bird-details">
+              <div class="bird-fact-box">
+                <p><strong>Favorite Seed:</strong> ${bird.seed}</p>
+                <p><strong>Fun Fact:</strong> ${bird.fact}</p>
+              </div>
+            </div>
+          `;
+
+          const toggleSpot = () => {
+            const cur = birdState[bird.id] || { spotted: false, date: '' };
+            cur.spotted = !cur.spotted;
+            cur.date = cur.spotted ? formatToday() : '';
+            birdState[bird.id] = cur;
+            saveJSON(STORAGE_BIRDS, birdState);
+            renderBirds();
+          };
+
+          card.querySelector('.bird-check-btn').addEventListener('click', toggleSpot);
+          card.querySelector('.bird-main-btn').addEventListener('click', toggleSpot);
+          card.querySelector('.bird-expand-btn').addEventListener('click', () => {
+            expandedBirdId = expandedBirdId === bird.id ? null : bird.id;
+            renderBirds();
+          });
+
+          birdListEl.appendChild(card);
+        });
+        updateBirdProgress();
+      }
+
+      const customListEl = document.getElementById('custom-sightings-list');
+      const customNameEl = document.getElementById('custom-bird-name');
+      const customNoteEl = document.getElementById('custom-bird-note');
+
+      function renderCustomSightings() {
+        customListEl.innerHTML = '';
+        customSightings.forEach((s) => {
+          const row = document.createElement('div');
+          row.className = 'custom-item';
+          row.innerHTML = `
+            <div>
+              <p class="custom-item-name">${s.name}</p>
+              <p class="custom-item-meta">${s.date}${s.note ? ' • ' + s.note : ''}</p>
+            </div>
+            <button type="button" class="custom-del-btn" aria-label="Delete sighting">✕</button>
+          `;
+          row.querySelector('.custom-del-btn').addEventListener('click', () => {
+            customSightings = customSightings.filter((x) => x.id !== s.id);
+            saveJSON(STORAGE_CUSTOM, customSightings);
+            renderCustomSightings();
+          });
+          customListEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('custom-sighting-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = customNameEl.value.trim();
+        if (!name) return;
+        customSightings.unshift({
+          id: Date.now(),
+          name,
+          note: customNoteEl.value.trim(),
+          date: formatToday(),
+        });
+        saveJSON(STORAGE_CUSTOM, customSightings);
+        customNameEl.value = '';
+        customNoteEl.value = '';
+        renderCustomSightings();
+      });
+
+      /* =========================================================
+         8. ANIMATED PET PARADE (MARLEY, BO, FAT BOY, SKINNY & FLOCK)
+      ========================================================== */
+      const petStrip = document.getElementById('pet-parade-strip');
+      const petStage = document.getElementById('pet-stage');
+      const togglePetsBtn = document.getElementById('toggle-pets-btn');
+      const toggleHatsBtn = document.getElementById('toggle-hats-btn');
+
+      let petsVisible = true;
+      let hatsVisible = true;
+
+      togglePetsBtn.addEventListener('click', () => {
+        petsVisible = !petsVisible;
+        petStrip.classList.toggle('hidden-strip', !petsVisible);
+        togglePetsBtn.classList.toggle('inactive', !petsVisible);
+        mainScroll.classList.toggle('pets-hidden', !petsVisible);
+      });
+
+      toggleHatsBtn.addEventListener('click', () => {
+        hatsVisible = !hatsVisible;
+        petStrip.classList.toggle('no-hats', !hatsVisible);
+        toggleHatsBtn.classList.toggle('inactive', !hatsVisible);
+      });
+
+      // Reusable tiny Santa Hat SVG snippet positioned on each pet's head
+      function santaHatSVG(x, y, scale) {
+        return `
+          <g class="santa-hat" transform="translate(${x}, ${y}) scale(${scale})">
+            <path d="M2 12 C4 3, 12 0, 18 4 C15 6, 15 9, 16 12 Z" fill="#c83232" stroke="#7a1f20" stroke-width="0.8"/>
+            <rect x="0.5" y="10.5" width="16.5" height="3.5" rx="1.7" fill="#ffffff"/>
+            <circle cx="18.5" cy="4.5" r="2.3" fill="#ffffff"/>
+          </g>
+        `;
+      }
+
+      // 1. MARLEY: Small feisty black-and-tan bulldog
+      function marleySVG() {
+        return `
+          <svg width="50" height="40" viewBox="0 0 56 44" fill="none">
+            <!-- Stocky black body -->
+            <ellipse cx="24" cy="28" rx="14" ry="9.5" fill="#1c1c20"/>
+            <!-- Stubby waggy tail -->
+            <path d="M10 25 Q6 21 8 19" stroke="#1c1c20" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Legs with tan paws -->
+            <rect x="13" y="32" width="5.5" height="8" rx="2.5" fill="#1c1c20"/>
+            <ellipse cx="16.2" cy="40" rx="3.2" ry="2" fill="#c68b53"/>
+            <rect x="28" y="32" width="5.5" height="8" rx="2.5" fill="#1c1c20"/>
+            <ellipse cx="31.2" cy="40" rx="3.2" ry="2" fill="#c68b53"/>
+            <!-- Head -->
+            <circle cx="38" cy="21" r="9.5" fill="#1c1c20"/>
+            <!-- Cute floppy ear -->
+            <path d="M32 14 Q27 16 29 22 Q32 21 33 17 Z" fill="#111114"/>
+            <!-- Tan cheek & eyebrow dots -->
+            <ellipse cx="39" cy="25.5" rx="4.2" ry="2.6" fill="#c68b53"/>
+            <circle cx="39.5" cy="17.2" r="1.5" fill="#d99b5e"/>
+            <circle cx="44" cy="17.5" r="1.3" fill="#d99b5e"/>
+            <!-- Gray-dusted bulldog muzzle -->
+            <ellipse cx="45.5" cy="24" rx="4.5" ry="3.6" fill="#4b4b52"/>
+            <ellipse cx="47.2" cy="22.8" rx="2" ry="1.4" fill="#111114"/>
+            <!-- Eyes -->
+            <circle cx="40.5" cy="20" r="1.3" fill="#09090b"/>
+            <circle cx="40.9" cy="19.6" r="0.45" fill="#ffffff"/>
+            ${santaHatSVG(30, 3, 0.72)}
+          </svg>
+        `;
+      }
+
+      // 2. BO: Big chunky white English bulldog with brown/brindle head patches & pink wrinkly muzzle
+      function boSVG() {
+        return `
+          <svg width="64" height="48" viewBox="0 0 70 52" fill="none">
+            <!-- Big chunky white body -->
+            <ellipse cx="29" cy="32" rx="19" ry="12.5" fill="#f7f5f0" stroke="#e2ddd3" stroke-width="1"/>
+            <!-- Stubby tail -->
+            <circle cx="10.5" cy="29" r="3.2" fill="#f7f5f0"/>
+            <!-- Chunky white legs -->
+            <rect x="15" y="38" width="7.5" height="10" rx="3.5" fill="#f0ece3"/>
+            <rect x="34" y="38" width="7.5" height="10" rx="3.5" fill="#f7f5f0"/>
+            <!-- Broad bulldog head -->
+            <circle cx="48" cy="24" r="12" fill="#f7f5f0" stroke="#e2ddd3" stroke-width="0.8"/>
+            <!-- Brown/brindle patch over ear & forehead -->
+            <path d="M38 16 Q46 11 53 16 Q50 23 41 24 Z" fill="#7c6352"/>
+            <!-- Floppy rose ear -->
+            <path d="M40 15 Q34 17 36 24 Q40 23 42 18 Z" fill="#634d3e"/>
+            <!-- Wrinkly pinkish muzzle & jowls -->
+            <ellipse cx="56.5" cy="27.5" rx="6.2" ry="5" fill="#f3c5c5"/>
+            <ellipse cx="54" cy="30.5" rx="4.2" ry="2.8" fill="#eab0b0"/>
+            <ellipse cx="59.5" cy="26" rx="2.4" ry="1.8" fill="#3b2f2f"/>
+            <!-- Wrinkle line & chill eyes -->
+            <path d="M51 24.5 Q54 23 57 24.5" stroke="#d49a9a" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="51" cy="22" r="1.5" fill="#1e1b18"/>
+            <circle cx="51.4" cy="21.6" r="0.5" fill="#ffffff"/>
+            ${santaHatSVG(40, 2, 0.85)}
+          </svg>
+        `;
+      }
+
+      // 3. FAT BOY: Extra-fluffy, slightly chubby long-haired black cat
+      function fatBoySVG() {
+        return `
+          <svg width="50" height="40" viewBox="0 0 56 44" fill="none">
+            <!-- Big fluffy bottlebrush tail -->
+            <path d="M13 28 Q3 20 8 12 Q12 10 13 15" stroke="#18181b" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Plump, extra-puffy tufted body -->
+            <ellipse cx="26" cy="29" rx="14.5" ry="10" fill="#18181b"/>
+            <circle cx="17" cy="27" r="6" fill="#18181b"/>
+            <circle cx="33" cy="28" r="6.5" fill="#18181b"/>
+            <!-- Little paws -->
+            <ellipse cx="18" cy="39" rx="3.2" ry="2.3" fill="#111114"/>
+            <ellipse cx="33" cy="39" rx="3.2" ry="2.3" fill="#111114"/>
+            <!-- Fluffy round head & ears -->
+            <circle cx="39" cy="22" r="8.2" fill="#18181b"/>
+            <polygon points="33,16 35,9 39,15" fill="#18181b"/>
+            <polygon points="40,15 44,9 46,16" fill="#18181b"/>
+            <!-- Warm amber-green eyes -->
+            <circle cx="37.5" cy="21.5" r="1.6" fill="#d9a441"/>
+            <circle cx="42.5" cy="21.5" r="1.6" fill="#d9a441"/>
+            <circle cx="37.8" cy="21.5" r="0.7" fill="#09090b"/>
+            <circle cx="42.8" cy="21.5" r="0.7" fill="#09090b"/>
+            <polygon points="39.5,24 41.2,24 40.3,25.2" fill="#52525b"/>
+            ${santaHatSVG(32, 3, 0.68)}
+          </svg>
+        `;
+      }
+
+      // 4. SKINNY: Slightly sleeker/silkier long-haired black cat
+      function skinnySVG() {
+        return `
+          <svg width="46" height="38" viewBox="0 0 54 42" fill="none">
+            <!-- Smooth flowing silky tail -->
+            <path d="M12 27 Q4 20 7 11" stroke="#1f1f24" stroke-width="4.2" stroke-linecap="round"/>
+            <!-- Slightly sleeker fluffy body -->
+            <ellipse cx="25" cy="28" rx="12.5" ry="8" fill="#1f1f24"/>
+            <!-- Subtle silky highlight -->
+            <path d="M17 24 Q25 21 32 24" stroke="#3f3f46" stroke-width="1.3" stroke-linecap="round"/>
+            <!-- Paws -->
+            <rect x="16" y="33" width="3.5" height="7" rx="1.7" fill="#141418"/>
+            <rect x="30" y="33" width="3.5" height="7" rx="1.7" fill="#141418"/>
+            <!-- Head & ears -->
+            <circle cx="38" cy="21" r="7.2" fill="#1f1f24"/>
+            <polygon points="33,15.5 34.5,9.5 38,14.5" fill="#1f1f24"/>
+            <polygon points="39,14.5 43,9.5 44.5,15.5" fill="#1f1f24"/>
+            <!-- Bright green eyes -->
+            <circle cx="36.8" cy="20.5" r="1.5" fill="#84cc16"/>
+            <circle cx="41.4" cy="20.5" r="1.5" fill="#84cc16"/>
+            <circle cx="37.1" cy="20.5" r="0.65" fill="#09090b"/>
+            <circle cx="41.7" cy="20.5" r="0.65" fill="#09090b"/>
+            ${santaHatSVG(31, 3, 0.64)}
+          </svg>
+        `;
+      }
+
+      // 5. CHICKEN FLOCK (4 distinct hens)
+      function chickenSVG(variant) {
+        if (variant === 'wyandotte') {
+          // Silver Laced Wyandotte: black-and-white scalloped feathers, silvery-white head/neck
+          return `
+            <svg width="36" height="34" viewBox="0 0 40 38" fill="none">
+              <!-- Legs -->
+              <path d="M18 28V35M18 35L15 36M18 35L21 36" stroke="#eab308" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M23 28V35M23 35L20 36M23 35L26 36" stroke="#eab308" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Tail & Body -->
+              <path d="M12 21 L5 13 L9 24 Z" fill="#18181b"/>
+              <ellipse cx="19" cy="23" rx="10" ry="7.5" fill="#18181b"/>
+              <!-- Distinctive white scalloped lacing -->
+              <circle cx="15" cy="22" r="2.2" fill="#f8fafc"/>
+              <circle cx="19.5" cy="21" r="2.2" fill="#f8fafc"/>
+              <circle cx="17.5" cy="25" r="2.1" fill="#f8fafc"/>
+              <circle cx="22.5" cy="24" r="2.1" fill="#f8fafc"/>
+              <circle cx="15" cy="22" r="1.1" fill="#18181b"/>
+              <circle cx="19.5" cy="21" r="1.1" fill="#18181b"/>
+              <circle cx="17.5" cy="25" r="1" fill="#18181b"/>
+              <circle cx="22.5" cy="24" r="1" fill="#18181b"/>
+              <!-- Silvery-white neck & head -->
+              <circle cx="28" cy="14" r="5" fill="#f1f5f9"/>
+              <path d="M25 18 Q28 16 29 22 L23 22 Z" fill="#e2e8f0"/>
+              <!-- Red comb & beak -->
+              <path d="M26 9 Q28 6 30 9 Q31 7 32 10 Z" fill="#dc2626"/>
+              <polygon points="32.5,13 37,14.5 32.5,16" fill="#f59e0b"/>
+              <circle cx="29.5" cy="13.5" r="1" fill="#09090b"/>
+            </svg>
+          `;
+        }
+        if (variant === 'buff') {
+          // Golden/Buff Hen
+          return `
+            <svg width="34" height="32" viewBox="0 0 40 38" fill="none">
+              <path d="M18 28V35M23 28V35" stroke="#eab308" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12 20 L6 12 L10 24 Z" fill="#d99b52"/>
+              <ellipse cx="19" cy="23" rx="9.5" ry="7.2" fill="#e6b06b"/>
+              <path d="M14 23 Q19 27 24 23" stroke="#c9893d" stroke-width="1.4" fill="none"/>
+              <circle cx="27.5" cy="14.5" r="4.8" fill="#e6b06b"/>
+              <path d="M25.5 9.5 Q27.5 6.5 29.5 9.5 Q30.5 7.5 31.5 10.5 Z" fill="#dc2626"/>
+              <polygon points="32,13.5 36.5,15 32,16.2" fill="#f59e0b"/>
+              <circle cx="29" cy="14" r="1" fill="#09090b"/>
+            </svg>
+          `;
+        }
+        if (variant === 'black') {
+          // Sleek Black Hen
+          return `
+            <svg width="34" height="32" viewBox="0 0 40 38" fill="none">
+              <path d="M18 28V35M23 28V35" stroke="#52525b" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12 20 L6 12 L10 24 Z" fill="#18181b"/>
+              <ellipse cx="19" cy="23" rx="9.5" ry="7" fill="#18181b"/>
+              <path d="M14 21 Q19 19 24 21" stroke="#3f3f46" stroke-width="1.2" fill="none"/>
+              <circle cx="27.5" cy="14.5" r="4.6" fill="#18181b"/>
+              <path d="M25.5 9.5 Q27.5 6.5 29.5 9.5 Q30.5 7.5 31.5 10.5 Z" fill="#dc2626"/>
+              <polygon points="32,13.5 36,15 32,16.2" fill="#d97706"/>
+              <circle cx="29" cy="14" r="1" fill="#eab308"/>
+            </svg>
+          `;
+        }
+        // Extra Golden-Speckled Hen
+        return `
+          <svg width="32" height="30" viewBox="0 0 40 38" fill="none">
+            <path d="M18 28V35M23 28V35" stroke="#eab308" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 20 L6 13 L10 24 Z" fill="#b46936"/>
+            <ellipse cx="19" cy="23" rx="9.2" ry="7" fill="#c97d42"/>
+            <circle cx="16" cy="22" r="1.4" fill="#fef3c7"/>
+            <circle cx="20" cy="24" r="1.4" fill="#fef3c7"/>
+            <circle cx="22.5" cy="21" r="1.2" fill="#fef3c7"/>
+            <circle cx="27.5" cy="14.5" r="4.6" fill="#c97d42"/>
+            <path d="M25.5 9.5 Q27.5 6.5 29.5 9.5 Z" fill="#dc2626"/>
+            <polygon points="32,13.5 36,15 32,16.2" fill="#f59e0b"/>
+            <circle cx="29" cy="14" r="1" fill="#09090b"/>
+          </svg>
+        `;
+      }
+
+      const PET_CONFIGS = [
+        {
+          id: 'marley',
+          name: 'Marley',
+          type: 'dog-feisty',
+          width: 50,
+          baseSpeed: 0.92,
+          svg: marleySVG(),
+          lines: ['Marley: Woof! 🐾', 'Marley: Boss of the yard!', 'Marley: Treats?! 🦴'],
+        },
+        {
+          id: 'bo',
+          name: 'Bo',
+          type: 'dog-chill',
+          width: 64,
+          baseSpeed: 0.52,
+          svg: boSVG(),
+          lines: ['Bo: *snort* Woof! 🦴', 'Bo: Zoomie time! 💨', 'Bo: Belly rubs pls ❤️'],
+        },
+        {
+          id: 'fatboy',
+          name: 'Fat Boy',
+          type: 'cat',
+          width: 50,
+          baseSpeed: 0.42,
+          svg: fatBoySVG(),
+          lines: ['Fat Boy: Prrrrr~ 🖤', 'Fat Boy: Nap time? ❄️', 'Fat Boy: Extra fluffy! ✨'],
+        },
+        {
+          id: 'skinny',
+          name: 'Skinny',
+          type: 'cat',
+          width: 46,
+          baseSpeed: 0.56,
+          svg: skinnySVG(),
+          lines: ['Skinny: Meow! ✨', 'Skinny: Silky smooth 🖤', 'Skinny: *blink blink* 🐾'],
+        },
+        {
+          id: 'hen1',
+          name: 'Wyandotte',
+          type: 'chicken',
+          width: 36,
+          baseSpeed: 0.62,
+          svg: chickenSVG('wyandotte'),
+          lines: ['Bawk bawk! 🐔', 'Cluck cluck! ❄️'],
+        },
+        {
+          id: 'hen2',
+          name: 'Buff Hen',
+          type: 'chicken',
+          width: 34,
+          baseSpeed: 0.55,
+          svg: chickenSVG('buff'),
+          lines: ['Bawk! Any seeds? 🌾', 'Cluck cluck! 🐔'],
+        },
+        {
+          id: 'hen3',
+          name: 'Black Hen',
+          type: 'chicken',
+          width: 34,
+          baseSpeed: 0.66,
+          svg: chickenSVG('black'),
+          lines: ['Bawk bawk! ❄️', 'Happy clucks! 🐔'],
+        },
+        {
+          id: 'hen4',
+          name: 'Speckled Hen',
+          type: 'chicken',
+          width: 32,
+          baseSpeed: 0.58,
+          svg: chickenSVG('speckled'),
+          lines: ['Peck peck! ❄️', 'Bawk! 🐔'],
+        },
+      ];
+
+      const petActors = [];
+
+      function spawnParticles(x, emoji) {
+        for (let i = 0; i < 3; i++) {
+          const p = document.createElement('span');
+          p.className = 'pet-particle';
+          p.textContent = emoji;
+          p.style.left = `${x + (Math.random() * 24 - 12)}px`;
+          p.style.setProperty('--dx', `${Math.random() * 34 - 17}px`);
+          petStage.appendChild(p);
+          setTimeout(() => p.remove(), 1200);
+        }
+      }
+
+      function initPets() {
+        petStage.innerHTML = '';
+        const stageW = petStrip.clientWidth || 380;
+
+        PET_CONFIGS.forEach((cfg, idx) => {
+          const el = document.createElement('div');
+          el.className = 'pet-actor';
+          el.style.zIndex = cfg.type.startsWith('dog') ? 15 : cfg.type === 'cat' ? 12 : 10;
+          el.innerHTML = `<span class="pet-sprite-wrap">${cfg.svg}</span>`;
+
+          const actor = {
+            ...cfg,
+            el,
+            sprite: el.querySelector('.pet-sprite-wrap'),
+            x: ((idx + 0.5) / PET_CONFIGS.length) * Math.max(240, stageW - cfg.width),
+            dir: idx % 2 === 0 ? 1 : -1,
+            phase: Math.random() * Math.PI * 2,
+            state: 'walk', // 'walk' | 'pause' | 'zoomie' | 'peck'
+            stateTimer: 120 + Math.floor(Math.random() * 200),
+            hopFrames: 0,
+            lineIdx: 0,
+          };
+
+          el.addEventListener('click', () => {
+            actor.hopFrames = 24;
+            const text = actor.lines[actor.lineIdx % actor.lines.length];
+            actor.lineIdx++;
+
+            // Remove existing bubble on this pet
+            const old = el.querySelector('.pet-bubble');
+            if (old) old.remove();
+
+            const bubble = document.createElement('div');
+            bubble.className = 'pet-bubble';
+            bubble.textContent = text;
+            el.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 2050);
+
+            spawnParticles(actor.x + actor.width / 2, actor.type === 'chicken' ? '✨' : '❤️');
+          });
+
+          petStage.appendChild(el);
+          petActors.push(actor);
+        });
+      }
+
+      function animatePets() {
+        if (petsVisible) {
+          const stageW = petStrip.clientWidth || 380;
+
+          for (const p of petActors) {
+            p.stateTimer--;
+
+            if (p.stateTimer <= 0) {
+              const r = Math.random();
+              if (p.type === 'dog-feisty') {
+                if (r < 0.22) {
+                  p.state = 'pause';
+                  p.stateTimer = 70 + Math.floor(Math.random() * 60);
+                } else {
+                  p.state = 'walk';
+                  if (r > 0.72) p.hopFrames = 16; // Feisty playful hop
+                  p.stateTimer = 140 + Math.floor(Math.random() * 140);
+                }
+              } else if (p.type === 'dog-chill') {
+                if (r < 0.18) {
+                  p.state = 'zoomie'; // Sudden rambunctious zoomie burst!
+                  p.stateTimer = 75 + Math.floor(Math.random() * 45);
+                } else if (r < 0.45) {
+                  p.state = 'pause';
+                  p.stateTimer = 110 + Math.floor(Math.random() * 90);
+                } else {
+                  p.state = 'walk';
+                  p.stateTimer = 150 + Math.floor(Math.random() * 140);
+                }
+              } else if (p.type === 'cat') {
+                if (r < 0.4) {
+                  p.state = 'pause'; // Cozy rest/sit
+                  p.stateTimer = 140 + Math.floor(Math.random() * 120);
+                } else {
+                  p.state = 'walk';
+                  p.stateTimer = 140 + Math.floor(Math.random() * 150);
+                }
+              } else {
+                // Chickens periodically stop to peck at the snow
+                if (r < 0.38) {
+                  p.state = 'peck';
+                  p.stateTimer = 85 + Math.floor(Math.random() * 70);
+                } else {
+                  p.state = 'walk';
+                  p.stateTimer = 110 + Math.floor(Math.random() * 130);
+                }
+              }
+            }
+
+            let speed = 0;
+            if (p.state === 'walk') speed = p.baseSpeed;
+            else if (p.state === 'zoomie') speed = p.baseSpeed * 3.1;
+
+            p.x += speed * p.dir;
+
+            const maxX = Math.max(20, stageW - p.width - 8);
+            if (p.x <= 6) {
+              p.x = 6;
+              p.dir = 1;
+            } else if (p.x >= maxX) {
+              p.x = maxX;
+              p.dir = -1;
+            }
+
+            // Walk bob, peck tilt, and tap hop
+            let bobY = 0;
+            let rotDeg = 0;
+            let scaleY = 1;
+
+            if (speed > 0) {
+              p.phase += p.state === 'zoomie' ? 0.36 : 0.19;
+              bobY = -Math.abs(Math.sin(p.phase)) * (p.type === 'chicken' ? 2.5 : 3.2);
+              rotDeg = Math.sin(p.phase) * (p.type === 'dog-chill' ? 3.5 : 2.5);
+            } else if (p.state === 'peck') {
+              p.phase += 0.24;
+              rotDeg = Math.sin(p.phase) > 0.2 ? 22 : 0;
+              bobY = Math.sin(p.phase) > 0.2 ? 2.5 : 0;
+            } else if (p.state === 'pause' && p.type === 'cat') {
+              scaleY = 0.92;
+              bobY = 2;
+            }
+
+            if (p.hopFrames > 0) {
+              const t = p.hopFrames / 24;
+              bobY -= Math.sin(t * Math.PI) * 14;
+              p.hopFrames--;
+            }
+
+            p.el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${bobY.toFixed(1)}px, 0)`;
+            p.sprite.style.transform = `scaleX(${p.dir}) scaleY(${scaleY}) rotate(${rotDeg.toFixed(1)}deg)`;
+          }
+        }
+        requestAnimationFrame(animatePets);
+      }
+
+      /* =========================================================
+         9. BOOTSTRAP ON WINDOW LOAD
+      ========================================================== */
+      window.onload = function () {
+        resizeSnow();
+        tickSnow();
+        updateJukeboxUI();
+        setVolume(0.65);
+        renderMemories();
+        renderBirds();
+        renderCustomSightings();
+        initPets();
+        animatePets();
+      };
+    })();
+  </script>
+</body>
+</html>
